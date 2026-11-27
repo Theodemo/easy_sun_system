@@ -1,216 +1,220 @@
 # EasySunSystem
 
-Monitoring d'une centrale solaire EasySunSystem via une interface web sur Raspberry Pi.
+*[Version française](README.fr.md)*
 
-Le systeme lit les donnees de l'onduleur en Modbus (RS485), les stocke en SQLite, et sert une interface web accessible depuis n'importe quel navigateur.
+Monitoring of an EasySunSystem solar power plant through a web interface running on a Raspberry Pi.
+
+The system reads the inverter data over Modbus (RS485), stores it in SQLite, and serves a web interface that any browser can open.
 
 ![Production](assets/img/production.png)
-![Consommation](assets/img/consumtion.png)
+![Consumption](assets/img/consumtion.png)
 ![Interface](assets/img/main.png)
 
 ---
 
-## Demarrage rapide (sans materiel)
+## Quick start (no hardware)
 
-Le mode simulation permet de tester l'application sans etre connecte a une centrale :
+Simulation mode lets you try the application without being connected to a power plant:
 
 ```bash
-# Installer les dependances
+# Install the dependencies
 pip install -r requirements.txt
 
-# Lancer en mode simulation
+# Start in simulation mode
 python app.py --simulate -p 5000
 ```
 
-Ouvrir http://localhost:5000 dans le navigateur. 3 jours de donnees simulees sont pre-generees au demarrage (courbe solaire realiste, consommation variable, charge/decharge batterie).
+Open http://localhost:5000 in your browser. Three days of simulated data are generated at start-up (realistic solar curve, varying consumption, battery charge and discharge).
 
-Options :
+Options:
 ```bash
-python app.py --simulate -p 5000     # Mode simulation, port 5000 (dev local)
-python app.py --simulate             # Mode simulation, port 80 (necessite sudo)
-python app.py                        # Mode reel (Raspberry Pi, connexion Modbus)
+python app.py --simulate -p 5000     # Simulation mode, port 5000 (local development)
+python app.py --simulate             # Simulation mode, port 80 (needs sudo)
+python app.py                        # Real mode (Raspberry Pi, Modbus connection)
 ```
 
 ---
 
-## Installation sur Raspberry Pi
+## Installation on a Raspberry Pi
 
-### Materiel necessaire
+### Hardware
 
-- Raspberry Pi 3B+ ou plus recent (WiFi integre)
-- Adaptateur USB vers RS485
-- Cable RS485 vers l'onduleur
-- Alimentation Raspberry Pi
-- Carte microSD (8 Go minimum)
+- Raspberry Pi 3B+ or newer (built-in Wi-Fi)
+- USB to RS485 adapter
+- RS485 cable to the inverter
+- Raspberry Pi power supply
+- microSD card (8 GB minimum)
 
-### Etape 1 : Preparer la carte SD
+### Step 1: prepare the SD card
 
-1. Telecharger [Raspberry Pi Imager](https://www.raspberrypi.com/software/)
-2. Flasher **Raspberry Pi OS Lite (64-bit)** sur la carte SD
-3. Dans les parametres avances de l'imager, activer le SSH et configurer un mot de passe
+1. Download [Raspberry Pi Imager](https://www.raspberrypi.com/software/)
+2. Flash **Raspberry Pi OS Lite (64-bit)** to the SD card
+3. In the imager's advanced settings, enable SSH and set a password
 
-### Etape 2 : Installer le projet
+### Step 2: install the project
 
-Connecter le RPi en Ethernet (ou en SSH via le reseau local) puis :
+Connect the Pi with Ethernet (or over SSH on the local network), then:
 
 ```bash
-# Cloner le projet
-git clone https://github.com/votre-repo/easy_sun_system.git
+# Clone the project
+git clone https://github.com/Theodemo/easy_sun_system.git
 cd easy_sun_system
 
-# Lancer l'installation automatique
+# Run the automatic installation
 sudo bash setup_rpi.sh
 ```
 
-Le script `setup_rpi.sh` fait tout automatiquement :
-- Met a jour le systeme
-- Installe hostapd, dnsmasq, et les dependances Python
-- Configure le hotspot WiFi (SSID: **EasySunSystem**)
-- Configure le portail captif (redirection automatique)
-- Active les services systemd pour le demarrage automatique
-- Redemarre le RPi
+The `setup_rpi.sh` script does everything:
+- Updates the system
+- Installs hostapd, dnsmasq and the Python dependencies
+- Sets up the Wi-Fi hotspot (SSID: **EasySunSystem**)
+- Sets up the captive portal (automatic redirection)
+- Enables the systemd services so the application starts at boot
+- Reboots the Pi
 
-### Etape 3 : Branchements
+### Step 3: wiring
 
-1. Brancher l'adaptateur USB-RS485 sur le Raspberry Pi
-2. Connecter le cable RS485 entre l'adaptateur et le port Modbus de l'onduleur
-3. Alimenter le Raspberry Pi
+1. Plug the USB-RS485 adapter into the Raspberry Pi
+2. Connect the RS485 cable between the adapter and the inverter's Modbus port
+3. Power the Raspberry Pi
 
-Le systeme demarre automatiquement.
+The system starts on its own.
 
 ---
 
-## Premiere connexion
+## First connection
 
-### 1. Se connecter au WiFi de la centrale
+### 1. Join the power plant's Wi-Fi
 
-Depuis un telephone ou un ordinateur :
+From a phone or a computer:
 
 | | |
 |---|---|
-| **Reseau WiFi** | `EasySunSystem` |
-| **Mot de passe** | `easysunsystem` |
+| **Wi-Fi network** | `EasySunSystem` |
+| **Password** | `easysunsystem` |
 
-### 2. Acceder a l'interface
+### 2. Open the interface
 
-Une popup **"Se connecter au reseau"** apparait automatiquement sur le telephone. Elle ouvre directement l'interface de monitoring.
+A **"Sign in to network"** pop-up appears on the phone. It opens the monitoring interface directly.
 
-Si la popup n'apparait pas, ouvrir n'importe quel site dans le navigateur (ex: google.com). La redirection est automatique.
+If the pop-up does not appear, open any website in the browser (for example google.com): you are redirected automatically.
 
-En dernier recours, aller a : `http://192.168.0.254`
+As a last resort, go to `http://192.168.0.254`.
 
-### 3. Configurer le WiFi de la box (optionnel)
+### 3. Connect to your home router (optional)
 
-Pour acceder a l'interface depuis votre reseau domestique :
+To reach the interface from your home network:
 
-1. Aller dans l'onglet **Parametres**
-2. Entrer le nom et le mot de passe de votre box internet
-3. Cliquer sur **Configurer**
-4. Le Raspberry Pi se connectera a votre box au prochain redemarrage
-5. L'adresse IP sur votre reseau s'affichera dans la page Parametres
-
----
-
-## Interface web
-
-### Temps reel
-
-Affiche les donnees en direct de la centrale :
-- Tension des panneaux solaires (V)
-- Puissance solaire (W)
-- Tension et charge batterie (V / %)
-- Puissance consommee (W)
-
-Les donnees se rafraichissent toutes les 30 secondes.
-
-### Historique
-
-Graphiques de production et consommation sur une periode choisie :
-- Selecteur de dates (debut / fin)
-- Zoom et navigation dans les graphiques
-- Total produit et consomme en kWh
-
-Les donnees sont enregistrees toutes les 3 minutes et conservees pendant 1 an.
-
-### Parametres
-
-- Configuration WiFi de la box internet
-- Mise a jour de la date et l'heure du systeme
-- Effacement des donnees historiques
+1. Open the **Settings** tab
+2. Enter the name and password of your router's Wi-Fi
+3. Click **Configure**
+4. The Raspberry Pi joins your router at the next reboot
+5. Its IP address on your network is shown on the Settings page
 
 ---
 
-## Architecture du projet
+## Web interface
+
+### Live view
+
+Shows the live data from the power plant:
+- Solar panel voltage (V)
+- Solar power (W)
+- Battery voltage and charge (V / %)
+- Power consumed (W)
+
+The data refreshes every 30 seconds.
+
+### History
+
+Production and consumption charts over a chosen period:
+- Date picker (start / end)
+- Zoom and navigation in the charts
+- Total energy produced and consumed in kWh
+
+Data is recorded every 3 minutes and kept for 1 year.
+
+### Settings
+
+- Wi-Fi configuration of the home router
+- System date and time update
+- Deletion of the historical data
+
+---
+
+## Project architecture
 
 ```
 easy_sun_system/
-  app.py                    # Point d'entree (--simulate pour le mode simulation)
-  config.py                 # Configuration centralisee
-  setup_rpi.sh              # Script d'installation Raspberry Pi
-  requirements.txt          # Dependances Python
+  app.py                    # Entry point (--simulate for simulation mode)
+  config.py                 # Central configuration
+  setup_rpi.sh              # Raspberry Pi installation script
+  requirements.txt          # Python dependencies
   easysun/
-    __init__.py             # App factory Flask
+    __init__.py             # Flask app factory
     routes/
-      pages.py              # Pages HTML (dashboard, historique, parametres)
-      api.py                # API JSON (donnees temps reel, graphiques)
-      system.py             # API systeme (WiFi, heure, donnees)
+      pages.py              # HTML pages (dashboard, history, settings)
+      api.py                # JSON API (live data, charts)
+      system.py             # System API (Wi-Fi, time, data)
     services/
-      reader.py             # Interface abstraite (reel / simulation)
-      modbus_service.py     # Communication Modbus RS485
-      simulator.py          # Simulation solaire realiste
+      reader.py             # Abstract interface (real / simulation)
+      modbus_service.py     # Modbus RS485 communication
+      simulator.py          # Realistic solar simulation
     database/
-      db.py                 # Gestion connexions SQLite
-      repository.py         # Sauvegarde, requetes, calcul energie
+      db.py                 # SQLite connection handling
+      repository.py         # Storage, queries, energy computation
     models/
-      registers.py          # Mapping des registres Modbus
+      registers.py          # Modbus register map
     utils/
-      validation.py         # Validation des entrees utilisateur
-      network.py            # Configuration WiFi, detection IP
+      validation.py         # User input validation
+      network.py            # Wi-Fi configuration, IP detection
     tasks/
-      scheduler.py          # Taches de fond (sauvegarde, nettoyage)
-  templates/                # Templates HTML Jinja2
+      scheduler.py          # Background tasks (saving, clean-up)
+  templates/                # Jinja2 HTML templates
   static/
     css/main.css            # Styles (dark theme, responsive)
-    js/                     # JavaScript (vanilla, sans jQuery)
+    js/                     # JavaScript (vanilla, no jQuery)
     vendor/                 # Chart.js
-  config/                   # Fichiers de configuration Raspberry Pi
-  tests/                    # Tests unitaires (pytest)
+  config/                   # Raspberry Pi configuration files
+  tests/                    # Unit tests (pytest)
 ```
+
+The SQLite database (`data.db`) is created automatically on first start.
 
 ---
 
-## Developpement
+## Development
 
-### Lancer les tests
+### Run the tests
 
 ```bash
 python -m pytest tests/ -v
 ```
 
-### Variables d'environnement
+### Environment variables
 
-| Variable | Description | Defaut |
+| Variable | Description | Default |
 |----------|-------------|--------|
-| `EASYSUN_SIMULATION` | Mode simulation (`true`/`false`) | `false` |
-| `EASYSUN_MODBUS_PORT` | Port serie Modbus | `/dev/ttyUSB0` |
-| `EASYSUN_SLAVE_ADDR` | Adresse esclave Modbus | `4` |
-| `EASYSUN_BAUDRATE` | Vitesse Modbus | `19200` |
-| `EASYSUN_PORT` | Port du serveur web | `80` |
-| `EASYSUN_SAVE_INTERVAL` | Intervalle de sauvegarde (secondes) | `180` |
-| `EASYSUN_RETENTION_DAYS` | Duree de retention des donnees (jours) | `365` |
+| `EASYSUN_SIMULATION` | Simulation mode (`true`/`false`) | `false` |
+| `EASYSUN_MODBUS_PORT` | Modbus serial port | `/dev/ttyUSB0` |
+| `EASYSUN_SLAVE_ADDR` | Modbus slave address | `4` |
+| `EASYSUN_BAUDRATE` | Modbus baud rate | `19200` |
+| `EASYSUN_PORT` | Web server port | `80` |
+| `EASYSUN_SAVE_INTERVAL` | Save interval (seconds) | `180` |
+| `EASYSUN_RETENTION_DAYS` | Data retention (days) | `365` |
 
-### Commandes systemd utiles
+### Useful systemd commands
 
 ```bash
-sudo systemctl status easy_sun.service      # Statut de l'application
-sudo systemctl restart easy_sun.service     # Redemarrer l'application
-sudo systemctl stop easy_sun.service        # Arreter l'application
-journalctl -u easy_sun.service -f           # Voir les logs en direct
+sudo systemctl status easy_sun.service      # Application status
+sudo systemctl restart easy_sun.service     # Restart the application
+sudo systemctl stop easy_sun.service        # Stop the application
+journalctl -u easy_sun.service -f           # Follow the logs
 ```
 
 ---
 
 ## Contact
 
-Auteur : **Theo de Morais**
-Creation : Aout 2023
+Author: **Théo de Morais**
+Created: August 2023
